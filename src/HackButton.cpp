@@ -25,7 +25,7 @@ bool HackButton::init() {
     this->setID("hack-button"_spr);
     this->setTouchEnabled(true);
 
-    auto label = CCLabelBMFont::create("Hacks", "bigFont.fnt");
+    auto label = CCLabelBMFont::create("DGD", "bigFont.fnt");
     label->setScale(0.5f);
     auto spr = CircleButtonSprite::create(label, CircleBaseColor::Green, CircleBaseSize::Medium);
     spr->setCascadeOpacityEnabled(true);

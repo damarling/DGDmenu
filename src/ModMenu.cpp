@@ -51,7 +51,7 @@ bool ModMenu::init() {
     if (!Popup::init(340.f, 330.f)) return false;
     s_instance = this;
 
-    this->setTitle("Hack Menu");
+    this->setTitle("DGDmenu");
     auto& s = hacks::state();
 
     m_menu = CCMenu::create();
