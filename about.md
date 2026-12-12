@@ -1,4 +1,4 @@
-# Hack Menu
+# DGDmenu
 
 A GDH-style menu for single-player experimentation.
 

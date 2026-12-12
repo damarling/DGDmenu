@@ -1,4 +1,4 @@
-# Hack Menu (Geode mod)
+# DGDmenu (Geode mod)
 
 Targets **Geode 6.0.0** and **Geometry Dash 2.2091** (the 2.209x line). Requires the Geode CLI 4.0.0 or newer and a C++23 compiler.
 Before building, change `id` and `developer` in `mod.json`.

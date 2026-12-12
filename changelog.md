@@ -1,4 +1,4 @@
-# v1.1.0
+# v1.1.0 (renamed to DGDmenu)
 - Updated for Geode 6 / Geometry Dash 2.2091.
 - Floating, draggable menu button that works on every screen (via OverlayManager).
 - Position of the button is saved; "Reset Button Position" added to the menu.

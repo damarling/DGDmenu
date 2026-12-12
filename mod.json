@@ -6,8 +6,8 @@
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "yourname.hackmenu",
-	"name": "Hack Menu",
+	"id": "yourname.dgdmenu",
+	"name": "DGDmenu",
 	"version": "v1.1.0",
 	"developer": "YourName",
 	"description": "A GDH-style mod menu with a draggable floating button: speedhack, noclip, hitboxes and more.",
