@@ -12,7 +12,7 @@ namespace {
 
 ModMenu* ModMenu::create() {
     auto ret = new ModMenu();
-    if (ret->init()) {
+    if (ret->setupMenu()) {
         ret->autorelease();
         return ret;
     }
@@ -47,7 +47,7 @@ void ModMenu::addToggle(int tag, char const* text, bool value, float y) {
     m_menu->addChild(toggler);
 }
 
-bool ModMenu::init() {
+bool ModMenu::setupMenu() {
     if (!Popup::init(340.f, 330.f)) return false;
     s_instance = this;
 

@@ -51,8 +51,8 @@ class $modify(HackPlayLayer, PlayLayer) {
         bool hitboxesShown = false;
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
         hacks::state().attemptTainted = hacks::state().cheating();
         hacks::state().noclipHits = 0;

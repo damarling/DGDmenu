@@ -120,7 +120,7 @@ void HackButton::ccTouchCancelled(CCTouch*, CCEvent*) {
     this->release();
 }
 
-void HackButton::savePosition() const {
+void HackButton::savePosition() {
     auto pos = this->getPosition();
     Mod::get()->setSavedValue("btnX", pos.x);
     Mod::get()->setSavedValue("btnY", pos.y);

@@ -8,7 +8,7 @@ protected:
     geode::TextInput* m_input = nullptr;
     cocos2d::CCMenu* m_menu = nullptr;
 
-    bool init();
+    bool setupMenu();
     void addToggle(int tag, char const* text, bool value, float y);
     void onToggle(cocos2d::CCObject* sender);
     void onPreset(cocos2d::CCObject* sender);

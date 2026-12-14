@@ -11,7 +11,7 @@ struct State {
     bool speedEnabled = false;
     float speed = 1.f;
     bool hitboxes = false;
-    bool hideAttempts = false;
+    bool noDeathEffect = false;
     bool showHud = true;
     bool safeMode = true;
 
@@ -25,7 +25,7 @@ struct State {
         speedEnabled = m->getSavedValue<bool>("speedEnabled", false);
         speed        = m->getSavedValue<float>("speed", 1.f);
         hitboxes     = m->getSavedValue<bool>("hitboxes", false);
-        hideAttempts = m->getSavedValue<bool>("hideAttempts", false);
+        noDeathEffect = m->getSavedValue<bool>("noDeathEffect", false);
         showHud      = m->getSavedValue<bool>("showHud", true);
         safeMode     = m->getSavedValue<bool>("safeMode", true);
         speed = std::clamp(speed, 0.05f, 10.f);
@@ -37,7 +37,7 @@ struct State {
         m->setSavedValue("speedEnabled", speedEnabled);
         m->setSavedValue("speed", speed);
         m->setSavedValue("hitboxes", hitboxes);
-        m->setSavedValue("hideAttempts", hideAttempts);
+        m->setSavedValue("noDeathEffect", noDeathEffect);
         m->setSavedValue("showHud", showHud);
         m->setSavedValue("safeMode", safeMode);
     }

@@ -23,7 +23,7 @@ protected:
 
     cocos2d::CCPoint clampToScreen(cocos2d::CCPoint p) const;
     void release();
-    void savePosition() const;
+    void savePosition();
 
 public:
     static HackButton* create();
