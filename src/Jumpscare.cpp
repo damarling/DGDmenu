@@ -41,7 +41,7 @@ protected:
             if (size.width > 0.f && size.height > 0.f) {
                 m_baseScale = std::max(win.width / size.width, win.height / size.height);
             }
-            m_basePos = {win.width / 2.f, win.height / 2.f};
+            m_basePos = CCPoint(win.width / 2.f, win.height / 2.f);
             sprite->setPosition(m_basePos);
             sprite->setScale(m_baseScale * 1.1f);
             this->addChild(sprite);
