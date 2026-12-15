@@ -8,7 +8,7 @@ Targets **Geode 6.0.0** and **Geometry Dash 2.2091**. Needs Geode CLI 4.0.0+ and
 - **Player:** Speedhack, Noclip
 - **Visual:** Show Hitboxes, No Death Effect, Status Overlay
 - **Fun:** Jumpscare, Separate Dual Icons (cogwheel = options)
-- **Menu:** Safe Mode, Hide Button In Levels, Button Size, Reset Button Position
+- **Menu:** Safe Mode, Hide Button In Levels, Button Size, Custom Button Image (pick a PNG or JPG), Reset Position
 
 ## Jumpscare
 Plays a full-screen image and sound when you die (off by default, it is loud!).

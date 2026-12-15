@@ -2,6 +2,12 @@
 #include "HackButton.hpp"
 #include "JumpscareSettings.hpp"
 #include "DualIconsSettings.hpp"
+#include <Geode/utils/async.hpp>
+#include <Geode/utils/file.hpp>
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <filesystem>
 
 using namespace geode::prelude;
 
@@ -209,11 +215,20 @@ void ModMenu::buildMenuTab() {
     };
     this->addStepper(std::move(size), lx, m_size.width - 24.f, this->rowY(2), 46.f);
 
-    this->addButton("Reset Button Position", 0.5f, this, menu_selector(ModMenu::onResetButton),
-                    m_size.width / 2.f, this->rowY(3));
+    this->addToggle("Custom Button Image", s.useButtonImage, [](bool v) {
+        auto& st = hacks::state();
+        st.useButtonImage = v;
+        st.save();
+        HackButton::refreshAll();
+    }, lx, tx, this->rowY(3), maxLabel);
+
+    this->addButton("Choose Image", 0.5f, this, menu_selector(ModMenu::onChooseImage),
+                    m_size.width * 0.3f, this->rowY(4));
+    this->addButton("Reset Position", 0.5f, this, menu_selector(ModMenu::onResetButton),
+                    m_size.width * 0.7f, this->rowY(4));
 
     this->addLabel("Safe Mode stops runs that used cheats from saving progress.",
-                   "chatFont.fnt", 0.5f, m_size.width / 2.f, this->rowY(4) + 4.f,
+                   "chatFont.fnt", 0.5f, m_size.width / 2.f, this->rowY(5) + 6.f,
                    m_size.width - 30.f, true);
 }
 
@@ -237,4 +252,63 @@ void ModMenu::onOpenJumpscare(CCObject*) {
 
 void ModMenu::onOpenDual(CCObject*) {
     if (auto popup = DualIconsSettings::create()) popup->show();
+}
+
+void ModMenu::onChooseImage(CCObject*) {
+    // The picker runs asynchronously; the callback runs on the main thread when done.
+    async::spawn(
+        utils::file::pick(utils::file::PickMode::OpenFile, utils::file::FilePickOptions{}),
+        [](auto result) {
+            if (!result.isOk()) {
+                Notification::create("Couldn't open the file picker", NotificationIcon::Error)->show();
+                return;
+            }
+            auto picked = result.unwrap();
+            if (!picked) return; // cancelled
+            ModMenu::handlePickedImage(picked.value().string());
+        }
+    );
+}
+
+void ModMenu::handlePickedImage(std::string const& source) {
+    std::filesystem::path from(source);
+    std::string ext = from.extension().string();
+    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    if (ext != ".png" && ext != ".jpg" && ext != ".jpeg") {
+        Notification::create("Please pick a PNG or JPG image", NotificationIcon::Warning)->show();
+        return;
+    }
+
+    // getConfigDir() is an asp::fs::Path in Geode 6, so go through .string()
+    std::filesystem::path dir(Mod::get()->getConfigDir().string());
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+
+    // A fresh file name each time, so the game never shows a cached older picture.
+    auto stamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()
+    ).count();
+    std::string name = fmt::format("button_{}{}", stamp, ext);
+
+    std::filesystem::copy_file(from, dir / name, std::filesystem::copy_options::overwrite_existing, ec);
+    if (ec) {
+        Notification::create("Couldn't copy that image", NotificationIcon::Error)->show();
+        return;
+    }
+
+    auto& s = hacks::state();
+    if (!s.buttonImage.empty()) {
+        std::filesystem::remove(dir / s.buttonImage, ec); // delete the previous picture
+    }
+    s.buttonImage = name;
+    s.useButtonImage = true;
+    s.save();
+    HackButton::refreshAll();
+
+    // refresh the toggle if the menu is still open
+    if (s_instance) s_instance->selectTab(s_instance->m_tab);
+
+    Notification::create("Button image updated", NotificationIcon::Success)->show();
 }

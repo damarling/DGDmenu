@@ -12,6 +12,12 @@ using namespace geode::prelude;
 
 namespace {
 
+// Geode 6 returns an asp::fs::Path from getConfigDir() (older versions return a
+// std::filesystem::path). Both have .string(), so build a std path from that.
+std::filesystem::path configFile(std::string const& name) {
+    return std::filesystem::path(Mod::get()->getConfigDir().string()) / name;
+}
+
 // Full-screen node. It uses real time (not the game's scheduler speed), so the
 // speedhack can't stretch or shrink the jumpscare.
 class JumpscareNode : public CCNode {
@@ -83,7 +89,7 @@ public:
 CCSprite* loadImage(int id) {
     if (id == hacks::kJsImageCustom) {
         std::error_code ec;
-        auto path = Mod::get()->getConfigDir() / "jumpscare.png";
+        auto path = configFile("jumpscare.png");
         if (std::filesystem::exists(path, ec)) {
             if (auto spr = CCSprite::create(path.string().c_str())) return spr;
         }
@@ -110,7 +116,7 @@ void playSound() {
     if (s.jsSound == 2) {
         std::error_code ec;
         for (char const* ext : {"ogg", "mp3", "wav"}) {
-            auto path = Mod::get()->getConfigDir() / (std::string("jumpscare_sound.") + ext);
+            auto path = configFile(std::string("jumpscare_sound.") + ext);
             if (std::filesystem::exists(path, ec)) {
                 engine->playEffect(path.string(), 1.f, 0.f, volume);
                 return;

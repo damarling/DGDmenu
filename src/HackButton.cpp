@@ -2,6 +2,9 @@
 #include "Hacks.hpp"
 #include "ModMenu.hpp"
 #include <Geode/ui/OverlayManager.hpp>
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
 
 using namespace geode::prelude;
 
@@ -14,11 +17,8 @@ static CCPoint defaultPos() {
 static bool levelMenuOpen() {
     auto check = [](CCNode* node) -> bool {
         if (!node) return false;
-        auto children = node->getChildren();
-        if (!children) return false;
-        CCObject* obj = nullptr;
-        CCARRAY_FOREACH(children, obj) {
-            if (typeinfo_cast<PauseLayer*>(obj) || typeinfo_cast<EndLevelLayer*>(obj)) return true;
+        for (CCNode* child : node->getChildrenExt()) {
+            if (typeinfo_cast<PauseLayer*>(child) || typeinfo_cast<EndLevelLayer*>(child)) return true;
         }
         return false;
     };
@@ -42,15 +42,10 @@ bool HackButton::init() {
     this->setID("hack-button"_spr);
     this->setTouchEnabled(true);
 
-    auto label = CCLabelBMFont::create("DGD", "bigFont.fnt");
-    label->setScale(0.5f);
-    auto spr = CircleButtonSprite::create(label, CircleBaseColor::Green, CircleBaseSize::Medium);
-    spr->setCascadeOpacityEnabled(true);
-    spr->setOpacity(210);
-    spr->setPosition({0.f, 0.f});
-    this->addChild(spr);
-    m_body = spr;
-    m_radius = spr->getContentSize().width * 0.5f;
+    m_body = CCNode::create();
+    m_body->setPosition({0.f, 0.f});
+    this->addChild(m_body);
+    this->buildBody();
 
     this->setScale(hacks::state().buttonScale);
 
@@ -66,16 +61,64 @@ bool HackButton::init() {
     return true;
 }
 
-void HackButton::applyScale() {
+// (Re)creates the visible picture: the user's image if one is set, otherwise
+// the default green circle.
+void HackButton::buildBody() {
+    m_body->removeAllChildren();
+    auto& s = hacks::state();
+
+    CCNode* inner = nullptr;
+    float halfW = 22.f;
+    float halfH = 22.f;
+
+    if (s.useButtonImage && !s.buttonImage.empty()) {
+        // getConfigDir() is an asp::fs::Path in Geode 6, so go through .string()
+        std::filesystem::path path = std::filesystem::path(Mod::get()->getConfigDir().string()) / s.buttonImage;
+        std::error_code ec;
+        if (std::filesystem::exists(path, ec)) {
+            if (auto spr = CCSprite::create(path.string().c_str())) {
+                auto size = spr->getContentSize();
+                float longest = std::max(size.width, size.height);
+                if (longest > 0.f) {
+                    float scale = 44.f / longest; // longest side = 44 points
+                    spr->setScale(scale);
+                    halfW = size.width * scale / 2.f;
+                    halfH = size.height * scale / 2.f;
+                    inner = spr;
+                }
+            }
+        }
+    }
+
+    if (!inner) {
+        auto label = CCLabelBMFont::create("DGD", "bigFont.fnt");
+        label->setScale(0.5f);
+        auto spr = CircleButtonSprite::create(label, CircleBaseColor::Green, CircleBaseSize::Medium);
+        spr->setCascadeOpacityEnabled(true);
+        spr->setOpacity(210);
+        halfW = halfH = spr->getContentSize().width * 0.5f;
+        inner = spr;
+    }
+
+    inner->setPosition({0.f, 0.f});
+    m_body->addChild(inner);
+    m_halfW = halfW;
+    m_halfH = halfH;
+}
+
+void HackButton::applyAppearance() {
+    this->buildBody();
     this->setScale(hacks::state().buttonScale);
     this->setPosition(this->clampToScreen(this->getPosition()));
 }
 
 CCPoint HackButton::clampToScreen(CCPoint p) {
     auto win = CCDirector::get()->getWinSize();
-    float r = m_radius * this->getScale() + 4.f;
-    p.x = std::clamp(p.x, r, std::max(r, win.width - r));
-    p.y = std::clamp(p.y, r, std::max(r, win.height - r));
+    float sc = this->getScale();
+    float rx = m_halfW * sc + 4.f;
+    float ry = m_halfH * sc + 4.f;
+    p.x = std::clamp(p.x, rx, std::max(rx, win.width - rx));
+    p.y = std::clamp(p.y, ry, std::max(ry, win.height - ry));
     return p;
 }
 
@@ -104,7 +147,7 @@ void HackButton::registerWithTouchDispatcher() {
 bool HackButton::ccTouchBegan(CCTouch* touch, CCEvent*) {
     if (!this->isVisible()) return false;
     auto local = this->convertToNodeSpace(touch->getLocation());
-    if (ccpLength(local) > m_radius) return false;
+    if (std::fabs(local.x) > m_halfW || std::fabs(local.y) > m_halfH) return false;
 
     m_pressed = true;
     m_dragging = false;
@@ -165,7 +208,7 @@ void HackButton::install() {
 void HackButton::refreshAll() {
     if (auto overlay = OverlayManager::get()) {
         if (auto node = overlay->getChildByID("hack-button"_spr)) {
-            static_cast<HackButton*>(node)->applyScale();
+            static_cast<HackButton*>(node)->applyAppearance();
         }
     }
 }

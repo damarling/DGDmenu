@@ -31,6 +31,9 @@ protected:
     void onResetButton(cocos2d::CCObject* sender);
     void onOpenJumpscare(cocos2d::CCObject* sender);
     void onOpenDual(cocos2d::CCObject* sender);
+    void onChooseImage(cocos2d::CCObject* sender);
+    // Copies the picked picture into the config folder and makes it the button image.
+    static void handlePickedImage(std::string const& source);
 
 public:
     static ModMenu* create();

@@ -1,3 +1,7 @@
+# v1.2.1
+- Fix build errors on Geode 6 (removed CCARRAY_FOREACH, asp::fs paths).
+- New: custom button picture (Menu tab: Custom Button Image + Choose Image, PNG or JPG).
+
 # v1.2.0
 - Menu split into categories: Player, Visual, Fun, Menu. Every popup now sizes itself to the screen.
 - New: Jumpscare hack (plays when you die) with a cogwheel for chance, volume, length, image, sound, shake and a test button. Supports a custom image and sound.

@@ -56,6 +56,8 @@ struct State {
     bool safeMode = true;
     bool hideButtonInLevel = true;
     float buttonScale = defaultButtonScale();
+    bool useButtonImage = false;
+    std::string buttonImage;   // file name inside the mod's config folder
 
     // ---- runtime only (not saved)
     bool attemptTainted = false;
@@ -108,6 +110,8 @@ struct State {
         safeMode          = m->getSavedValue<bool>("safeMode", true);
         hideButtonInLevel = m->getSavedValue<bool>("hideButtonInLevel", true);
         buttonScale       = m->getSavedValue<float>("buttonScale", defaultButtonScale());
+        useButtonImage    = m->getSavedValue<bool>("useButtonImage", false);
+        buttonImage       = m->getSavedValue<std::string>("buttonImage", std::string());
 
         sanitize();
     }
@@ -143,6 +147,8 @@ struct State {
         m->setSavedValue("safeMode", safeMode);
         m->setSavedValue("hideButtonInLevel", hideButtonInLevel);
         m->setSavedValue("buttonScale", buttonScale);
+        m->setSavedValue("useButtonImage", useButtonImage);
+        m->setSavedValue("buttonImage", buttonImage);
     }
 
     // true if any enabled option changes gameplay results
