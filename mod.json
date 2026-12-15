@@ -8,8 +8,12 @@
 	},
 	"id": "damarling.dgdmenu",
 	"name": "DGDmenu",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "damarling",
 	"description": "A mod menu with a draggable floating button: speedhack, noclip, hitboxes and more.",
-	"tags": ["cheat", "utility", "interface"]
+	"tags": ["cheat", "utility", "interface"],
+	"resources": {
+		"sprites": ["resources/*.png"],
+		"files": ["resources/*.wav"]
+	}
 }

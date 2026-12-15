@@ -1,4 +1,5 @@
 #include "HackButton.hpp"
+#include "Hacks.hpp"
 #include "ModMenu.hpp"
 #include <Geode/ui/OverlayManager.hpp>
 
@@ -6,7 +7,23 @@ using namespace geode::prelude;
 
 static CCPoint defaultPos() {
     auto win = CCDirector::get()->getWinSize();
-    return {win.width - 32.f, 90.f};
+    return {win.width - 36.f, 90.f};
+}
+
+// True while the pause menu or the end-of-level screen is showing.
+static bool levelMenuOpen() {
+    auto check = [](CCNode* node) -> bool {
+        if (!node) return false;
+        auto children = node->getChildren();
+        if (!children) return false;
+        CCObject* obj = nullptr;
+        CCARRAY_FOREACH(children, obj) {
+            if (typeinfo_cast<PauseLayer*>(obj) || typeinfo_cast<EndLevelLayer*>(obj)) return true;
+        }
+        return false;
+    };
+    if (check(CCDirector::get()->getRunningScene())) return true;
+    return check(PlayLayer::get());
 }
 
 HackButton* HackButton::create() {
@@ -35,6 +52,8 @@ bool HackButton::init() {
     m_body = spr;
     m_radius = spr->getContentSize().width * 0.5f;
 
+    this->setScale(hacks::state().buttonScale);
+
     auto def = defaultPos();
     auto mod = Mod::get();
     CCPoint pos = {
@@ -47,17 +66,28 @@ bool HackButton::init() {
     return true;
 }
 
-CCPoint HackButton::clampToScreen(CCPoint p) const {
+void HackButton::applyScale() {
+    this->setScale(hacks::state().buttonScale);
+    this->setPosition(this->clampToScreen(this->getPosition()));
+}
+
+CCPoint HackButton::clampToScreen(CCPoint p) {
     auto win = CCDirector::get()->getWinSize();
-    float r = m_radius;
+    float r = m_radius * this->getScale() + 4.f;
     p.x = std::clamp(p.x, r, std::max(r, win.width - r));
     p.y = std::clamp(p.y, r, std::max(r, win.height - r));
     return p;
 }
 
 void HackButton::update(float) {
-    // Hide while the menu is open; keep on-screen if the window was resized.
-    this->setVisible(!ModMenu::isOpen());
+    auto& s = hacks::state();
+
+    // Hidden while the menu is open, and (optionally) while playing a level.
+    bool hide = ModMenu::isOpen();
+    if (!hide && s.hideButtonInLevel && PlayLayer::get() && !levelMenuOpen()) hide = true;
+    this->setVisible(!hide);
+
+    // Keep it on screen if the window size changed.
     if (!m_dragging) {
         auto pos = this->getPosition();
         auto clamped = this->clampToScreen(pos);
@@ -130,6 +160,14 @@ void HackButton::install() {
     auto overlay = OverlayManager::get();
     if (!overlay || overlay->getChildByID("hack-button"_spr)) return;
     if (auto btn = HackButton::create()) overlay->addChild(btn, 10000);
+}
+
+void HackButton::refreshAll() {
+    if (auto overlay = OverlayManager::get()) {
+        if (auto node = overlay->getChildByID("hack-button"_spr)) {
+            static_cast<HackButton*>(node)->applyScale();
+        }
+    }
 }
 
 void HackButton::resetPosition() {

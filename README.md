@@ -1,26 +1,32 @@
 # DGDmenu (Geode mod)
 
-Targets **Geode 6.0.0** and **Geometry Dash 2.2091** (the 2.209x line). Requires the Geode CLI 4.0.0 or newer and a C++23 compiler.
-Before building, change `id` and `developer` in `mod.json`.
+Targets **Geode 6.0.0** and **Geometry Dash 2.2091**. Needs Geode CLI 4.0.0+ and a C++23 compiler.
 
 ## Features
-- Floating button on every screen: tap = open menu, drag = move (position is saved)
-- Speedhack (0.05x–10x), Noclip (+hit counter), Show Hitboxes, No Death Effect
-- Status overlay, Safe Mode (blocks saving/completing runs that used cheats)
+- Floating button on every screen: tap = open menu, drag = move. Size is adjustable in the Menu tab.
+  By default it hides while you are inside a level (it still shows in the pause menu and end screen).
+- **Player:** Speedhack, Noclip
+- **Visual:** Show Hitboxes, No Death Effect, Status Overlay
+- **Fun:** Jumpscare, Separate Dual Icons (cogwheel = options)
+- **Menu:** Safe Mode, Hide Button In Levels, Button Size, Reset Button Position
 
-## Build option A: locally
+## Jumpscare
+Plays a full-screen image and sound when you die (off by default, it is loud!).
+Options: chance, volume, length, image, sound, screen shake, Test button.
+Custom files: put these in the mod's config folder (`geode/config/damarling.dgdmenu/`) and pick "Custom" in the options:
+- `jumpscare.png`
+- `jumpscare_sound.ogg` (or `.mp3` / `.wav`)
+
+## Separate Dual Icons
+Choose player 2's icon for every game mode, plus optional custom colours and glow.
+Takes effect when a level starts. Only affects play mode, not the editor.
+
+## Build
 1. Install the Geode CLI and SDK: https://docs.geode-sdk.org/getting-started/
-2. Make sure the SDK is v6 (`geode sdk update`), and `GEODE_SDK` is set.
-3. In this folder: `geode build`
-4. Copy the produced `.geode` into `Geometry Dash/geode/mods`.
-
-## Build option B: GitHub Actions
-Push this folder to a GitHub repo, run the "Build Geode Mod" workflow, and download the `.geode` from the artifacts.
+2. `geode build`, then copy the `.geode` into `Geometry Dash/geode/mods`.
+Or push to GitHub and use the "Build Geode Mod" workflow.
 
 ## Notes
-- Geode 6 removed `Popup<>` templates and rewrote `TextInput`; the menu code already uses the new APIs.
-- The floating button lives in `OverlayManager` and is re-added on `TexturesLoaded`, as the v6 docs require.
-- 2.209 changed parts of the pause menu, so the old pause-screen button was dropped in favour of the floating one.
-- Game hooks (`PlayLayer`, `PlayerObject`, `GJGameLevel`) use the 2.2081-era signatures. If the compiler reports a mismatch, check the Geode bindings for 2.2091 and adjust.
 - Safe Mode is on by default so cheated attempts aren't saved. Don't submit cheated runs to leaderboards.
-- Speedhack doesn't change music pitch. No keybind yet (v6 reworked keybinds).
+- Speedhack doesn't change music pitch. No keybind yet.
+- The jumpscare images and sound are generated placeholders. Replace the files in `resources/` to change them.

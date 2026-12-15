@@ -3,7 +3,7 @@
 
 // A floating button that lives in Geode's OverlayManager, so it shows on
 // every screen (menus, level browser, editor, in-game...). Tap to open the
-// menu, drag to move it. Its position is saved between sessions.
+// menu, drag to move it. Its position and size are saved between sessions.
 class HackButton : public cocos2d::CCLayer {
 protected:
     cocos2d::CCNode* m_body = nullptr;
@@ -21,7 +21,7 @@ protected:
     void ccTouchEnded(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
     void ccTouchCancelled(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
 
-    cocos2d::CCPoint clampToScreen(cocos2d::CCPoint p) const;
+    cocos2d::CCPoint clampToScreen(cocos2d::CCPoint p);
     void release();
     void savePosition();
 
@@ -31,4 +31,7 @@ public:
     static void install();
     // Moves the button back to its default spot.
     static void resetPosition();
+    // Re-applies the saved button size.
+    static void refreshAll();
+    void applyScale();
 };

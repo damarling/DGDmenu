@@ -10,6 +10,8 @@
 #include "Hacks.hpp"
 #include "HackButton.hpp"
 #include "ModMenu.hpp"
+#include "Jumpscare.hpp"
+#include "DualIcons.hpp"
 
 using namespace geode::prelude;
 
@@ -66,6 +68,9 @@ class $modify(HackPlayLayer, PlayLayer) {
         hud->setZOrder(1000);
         this->addChild(hud);
         m_fields->hud = hud;
+
+        // Separate Dual Icons: give player 2 its own look.
+        dual::apply(m_player2);
         return true;
     }
 
@@ -86,6 +91,9 @@ class $modify(HackPlayLayer, PlayLayer) {
             return;
         }
         PlayLayer::destroyPlayer(player, object);
+
+        // A real death happened.
+        if (s.jumpscare) jumpscare::trigger();
     }
 
     void postUpdate(float dt) {
@@ -136,11 +144,71 @@ class $modify(HackPlayLayer, PlayLayer) {
     }
 };
 
-// ------------------------------------------------------------- Death effect
+// ------------------------------------------------------ PlayerObject hooks
 class $modify(HackPlayerObject, PlayerObject) {
     void playDeathEffect() {
         if (hacks::state().noDeathEffect) return;
         PlayerObject::playDeathEffect();
+    }
+
+    // ---- Separate Dual Icons: swap the icon id when player 2 asks for a frame.
+    void updatePlayerFrame(int frame) {
+        PlayerObject::updatePlayerFrame(dual::frameFor(this, 0, frame));
+    }
+    void updatePlayerShipFrame(int frame) {
+        PlayerObject::updatePlayerShipFrame(dual::frameFor(this, 1, frame));
+    }
+    void updatePlayerRollFrame(int frame) {
+        PlayerObject::updatePlayerRollFrame(dual::frameFor(this, 2, frame));
+    }
+    void updatePlayerBirdFrame(int frame) {
+        PlayerObject::updatePlayerBirdFrame(dual::frameFor(this, 3, frame));
+    }
+    void updatePlayerDartFrame(int frame) {
+        PlayerObject::updatePlayerDartFrame(dual::frameFor(this, 4, frame));
+    }
+    void updatePlayerSwingFrame(int frame) {
+        PlayerObject::updatePlayerSwingFrame(dual::frameFor(this, 7, frame));
+    }
+    void updatePlayerJetpackFrame(int frame) {
+        PlayerObject::updatePlayerJetpackFrame(dual::frameFor(this, 8, frame));
+    }
+
+    // Robot and spider frames can't be hooked on every platform, so they are
+    // re-applied right after the mode switches on.
+    void toggleRobotMode(bool enable, bool noEffects) {
+        PlayerObject::toggleRobotMode(enable, noEffects);
+        if (enable && dual::active(this) && m_robotSprite) {
+            this->updatePlayerRobotFrame(dual::frameFor(this, 5, 1));
+        }
+    }
+    void toggleSpiderMode(bool enable, bool noEffects) {
+        PlayerObject::toggleSpiderMode(enable, noEffects);
+        if (enable && dual::active(this) && m_spiderSprite) {
+            this->updatePlayerSpiderFrame(dual::frameFor(this, 6, 1));
+        }
+    }
+
+    // ---- Separate Dual Icons: custom colours for player 2.
+    void setColor(ccColor3B const& color) {
+        if (dual::colorsActive(this)) {
+            PlayerObject::setColor(dual::color(hacks::state().dualColor1));
+        } else {
+            PlayerObject::setColor(color);
+        }
+    }
+    void setSecondColor(ccColor3B const& color) {
+        if (dual::colorsActive(this)) {
+            PlayerObject::setSecondColor(dual::color(hacks::state().dualColor2));
+        } else {
+            PlayerObject::setSecondColor(color);
+        }
+    }
+
+    // Entering dual mode copies player 1's look onto player 2; undo that.
+    void copyAttributes(PlayerObject* player) {
+        PlayerObject::copyAttributes(player);
+        if (dual::active(this)) dual::apply(this);
     }
 };
 
